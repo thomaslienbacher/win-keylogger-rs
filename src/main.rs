@@ -6,7 +6,7 @@ extern crate winapi;
 use std::fs::*;
 use std::io::*;
 
-use chrono::{DateTime, Timelike, Utc};
+use jiff::ZonedDateTime;
 
 #[cfg(windows)]
 fn run(file: &mut File) {
@@ -86,7 +86,7 @@ fn run(file: &mut File) {
             t
         };
 
-        let now: DateTime<Utc> = Utc::now();
+        let now = ZonedDateTime::now();
 
         for i in 0 as c_int..255 as c_int {
             let key = unsafe { GetAsyncKeyState(i) };
@@ -109,7 +109,7 @@ fn log_header(file: &mut File) {
     };
     log(file, os_info);
 
-    let hostname = format!("Hostname: {}\n", hostname::get_hostname().unwrap_or("_NO_HOSTNAME_".to_string()));
+    let hostname = format!("Hostname: {:?}\n", hostname::get().unwrap_or("_NO_HOSTNAME_".to_string().into()));
     log(file, hostname);
 }
 
@@ -293,8 +293,8 @@ fn run(file: &mut File) {
 }
 
 fn main() {
-    let now: DateTime<Utc> = Utc::now();
-    let filename = format!("log-{}-{:02}+{:02}+{:02}.log", now.date(), now.hour(), now.minute(), now.second());
+    let now = ZonedDateTime::now();
+    let filename = format!("log-{}-{:02}+{:02}+{:02}.log", now.date().strftime("%F"), now.hour(), now.minute(), now.second());
 
     let mut output = {
         match OpenOptions::new().write(true).create(true).open(&filename) {
